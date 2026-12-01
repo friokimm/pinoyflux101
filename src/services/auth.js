@@ -72,15 +72,6 @@ function parseCookies(cookieHeader) {
   return cookies;
 }
 
-function formatSetupCode(rawHex) {
-  const upper = rawHex.toUpperCase();
-  return `${upper.slice(0, 4)}-${upper.slice(4, 8)}-${upper.slice(8, 12)}-${upper.slice(12, 16)}`;
-}
-
-function normalizeSetupCode(code) {
-  return String(code || '').replace(/[\s-]+/g, '').toUpperCase();
-}
-
 function isLoopbackAddress(addr) {
   if (!addr) return false;
   const s = String(addr).trim().toLowerCase();
@@ -135,19 +126,11 @@ function createAuthService({ db, now = Date.now, options = {} }) {
     db.setMeta('csrf_secret', csrfSecret);
   }
 
-  const configuredSetupToken = String(
-    options.setupToken ?? process.env.SETUP_TOKEN ?? '',
-  ).trim();
   const allowRemoteSetup =
     Boolean(options.allowRemoteSetup) ||
     String(process.env.ALLOW_REMOTE_SETUP || 'false').toLowerCase() === 'true';
 
-  let ephemeralSetupCode = null;
   bootstrapInitialUsers();
-
-  if (!hasAnyUsers() && configuredSetupToken.length < 16) {
-    ephemeralSetupCode = formatSetupCode(crypto.randomBytes(8).toString('hex'));
-  }
 
   function bootstrapInitialUsers() {
     const count = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
@@ -181,22 +164,11 @@ function createAuthService({ db, now = Date.now, options = {} }) {
   }
 
   function getSetupBootstrapInfo() {
-    if (hasAnyUsers()) {
-      ephemeralSetupCode = null;
-      return { required: false, code: null, fromEnv: false };
-    }
-    if (configuredSetupToken.length >= 16) {
-      return { required: true, code: null, fromEnv: true };
-    }
-    if (!ephemeralSetupCode) {
-      ephemeralSetupCode = formatSetupCode(crypto.randomBytes(8).toString('hex'));
-    }
-    return { required: true, code: ephemeralSetupCode, fromEnv: false };
+    return { required: !hasAnyUsers() };
   }
 
-  function verifySetupRequest(req, suppliedCode) {
+  function verifySetupRequest(req) {
     if (hasAnyUsers()) {
-      ephemeralSetupCode = null;
       return {
         ok: false,
         status: 409,
@@ -216,7 +188,7 @@ function createAuthService({ db, now = Date.now, options = {} }) {
     }
 
     const proxied = isProxiedOrNonLocalRequest(req);
-    if (proxied && !(allowRemoteSetup && configuredSetupToken.length >= 16)) {
+    if (proxied && !allowRemoteSetup) {
       auditLog({
         actor: 'anonymous',
         role: null,
@@ -234,46 +206,12 @@ function createAuthService({ db, now = Date.now, options = {} }) {
       };
     }
 
-    const rawSupplied = String(
-      suppliedCode ?? req.get('x-setup-token') ?? '',
-    ).trim();
-
-    let authorized = false;
-    if (configuredSetupToken.length >= 16) {
-      authorized = timingSafeStringEqual(rawSupplied, configuredSetupToken);
-    } else if (ephemeralSetupCode) {
-      authorized = timingSafeStringEqual(
-        normalizeSetupCode(rawSupplied),
-        normalizeSetupCode(ephemeralSetupCode),
-      );
-    }
-
-    if (!authorized) {
-      recordFailedAttempt(clientIp);
-      auditLog({
-        actor: 'anonymous',
-        role: null,
-        action: 'auth.setup_failed',
-        targetType: 'system',
-        targetId: 'initial_setup',
-        details: { reason: 'invalid_setup_code' },
-        ip: clientIp,
-      });
-      return {
-        ok: false,
-        status: 403,
-        error:
-          'A valid setup authorization code is required. Check the local server startup console or configure SETUP_TOKEN.',
-      };
-    }
-
     clearFailedAttempts(clientIp);
     return { ok: true };
   }
 
   function completeInitialSetup({ fullName = 'Administrator', username, password, ip, userAgent }) {
     if (hasAnyUsers()) {
-      ephemeralSetupCode = null;
       const err = new Error('Initial administrator account is already configured.');
       err.status = 409;
       throw err;
@@ -287,7 +225,6 @@ function createAuthService({ db, now = Date.now, options = {} }) {
       approvalStatus: 'approved',
       active: 1,
     });
-    ephemeralSetupCode = null;
     auditLog({
       actor: user.username,
       role: 'admin',
@@ -365,7 +302,6 @@ function createAuthService({ db, now = Date.now, options = {} }) {
       ts,
       ts,
     );
-    ephemeralSetupCode = null;
     return {
       id,
       fullName: cleanName,

@@ -49,30 +49,6 @@
           </div>
 
           <form id="login-form" class="auth-form" method="post" action="/api/v1/auth/login" novalidate>
-            <div class="field-group" id="setup-code-group" hidden>
-              <label for="login-setup-code">Setup Authorization Code</label>
-              <span id="setup-code-hint" class="field-hint">
-                Enter the one-time code shown in the local server console or your configured SETUP_TOKEN.
-              </span>
-              <div class="input-optical-wrap">
-                <input
-                  id="login-setup-code"
-                  name="setupCode"
-                  type="text"
-                  placeholder="Enter authorization code"
-                  autocomplete="one-time-code"
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="next"
-                  aria-describedby="setup-code-hint"
-                />
-                <span class="input-trailing-icon" aria-hidden="true">
-                  <i data-lucide="key-round" class="icon-sm"></i>
-                </span>
-              </div>
-            </div>
-
             <div class="field-group" id="fullname-group" hidden>
               <label for="login-fullname">Full Name</label>
               <div class="input-optical-wrap">

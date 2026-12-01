@@ -562,8 +562,8 @@ function createApp(options = {}) {
   });
 
   app.post('/api/v1/auth/setup', auth.checkSameOrigin, requireJson, smallJson, (req, res) => {
-    const { fullName, username, password, setupCode } = req.body || {};
-    const verification = auth.verifySetupRequest(req, setupCode);
+    const { fullName, username, password } = req.body || {};
+    const verification = auth.verifySetupRequest(req);
     if (!verification.ok) {
       if (verification.retryAfterSec) {
         res.set('Retry-After', String(verification.retryAfterSec));
@@ -1671,13 +1671,7 @@ if (require.main === module) {
     if (setupInfo.required) {
       console.log('==============================================================');
       console.log(' FIRST-TIME ADMINISTRATOR SETUP REQUIRED');
-      console.log(` Open ${displayUrl}/login directly on this local host.`);
-      if (setupInfo.fromEnv) {
-        console.log(' Enter your configured SETUP_TOKEN from .env to authorize setup.');
-      } else if (setupInfo.code) {
-        console.log(` One-Time Setup Authorization Code: ${setupInfo.code}`);
-      }
-      console.log(' Alternatively, run `npm run create-admin` locally in PowerShell.');
+      console.log(` Open ${displayUrl}/login directly on this local host to create your admin account.`);
       console.log('==============================================================');
     }
   });

@@ -97,10 +97,10 @@ const LiveSource = {
 
   health: () => LiveSource.request('/api/v1/health'),
   authMe: () => LiveSource.request('/api/v1/auth/me'),
-  authSetup: (username, password, setupCode, fullName = '') =>
+  authSetup: (username, password, fullName = '') =>
     LiveSource.request('/api/v1/auth/setup', {
       method: 'POST',
-      body: { fullName, username, password, setupCode },
+      body: { fullName, username, password },
     }),
   authRegister: ({ fullName, username, password, confirmPassword }) =>
     LiveSource.request('/api/v1/auth/register', {

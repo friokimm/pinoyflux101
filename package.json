@@ -1,0 +1,35 @@
+{
+  "name": "fluxlabs",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "sim": "node --env-file-if-exists=.env tools/virtual-device.js",
+    "create-admin": "node --env-file-if-exists=.env tools/create-admin.js",
+    "sync": "node scripts/auto-sync-git.js --once",
+    "auto-sync": "node scripts/auto-sync-git.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "echarts": "^6.1.0",
+    "lucide": "^1.81.0",
+    "motion": "^14.14.0",
+    "nodemon": "^3.1.14",
+    "open-props": "^1.7.23",
+    "playwright-core": "^1.65.1"
+  }
+}

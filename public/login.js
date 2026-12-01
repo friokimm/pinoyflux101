@@ -12,8 +12,6 @@
   const errorEl = byId('auth-error');
   const blockedBox = byId('setup-blocked-box');
 
-  const setupCodeGroup = byId('setup-code-group');
-  const setupCodeInput = byId('login-setup-code');
   const fullNameGroup = byId('fullname-group');
   const fullNameInput = byId('login-fullname');
   const usernameInput = byId('login-username');
@@ -72,7 +70,7 @@
   }
 
   function clearFieldErrors() {
-    [setupCodeInput, fullNameInput, usernameInput, passwordInput, confirmInput].forEach((inp) => {
+    [fullNameInput, usernameInput, passwordInput, confirmInput].forEach((inp) => {
       if (inp) inp.removeAttribute('aria-invalid');
     });
     showError('');
@@ -167,9 +165,6 @@
 
       if (authCard) authCard.dataset.mode = mode;
 
-      setupCodeGroup.hidden = !isSetup;
-      setupCodeInput.required = isSetup;
-
       fullNameGroup.hidden = !isRegister;
       fullNameInput.required = isRegister;
 
@@ -191,7 +186,7 @@
         document.title = 'Initial Setup | Pinoyflux';
         heading.textContent = 'Initial setup.';
         subtitle.textContent =
-          'Authorize local provisioning to create the primary administrator account.';
+          'Create the primary administrator account to get started.';
         passwordInput.setAttribute('autocomplete', 'new-password');
         passwordInput.setAttribute('aria-describedby', 'password-hint');
         passwordInput.setAttribute('enterkeyhint', 'done');
@@ -228,8 +223,7 @@
     });
 
     if (focusTarget) {
-      if (mode === 'setup' && setupCodeInput) setupCodeInput.focus();
-      else if (mode === 'register' && fullNameInput) fullNameInput.focus();
+      if (mode === 'register' && fullNameInput) fullNameInput.focus();
       else if (usernameInput) usernameInput.focus();
     }
   }
@@ -293,7 +287,7 @@
     });
   }
 
-  [setupCodeInput, fullNameInput, usernameInput, passwordInput, confirmInput].forEach((inp) => {
+  [fullNameInput, usernameInput, passwordInput, confirmInput].forEach((inp) => {
     if (!inp) return;
     inp.addEventListener('input', () => {
       inp.removeAttribute('aria-invalid');
@@ -309,18 +303,11 @@
       clearFieldErrors();
       showNotice('');
 
-      const setupCode = setupCodeInput ? setupCodeInput.value.trim() : '';
       const fullName = fullNameInput ? fullNameInput.value.trim() : '';
       const username = usernameInput.value.trim().toLowerCase();
       const password = passwordInput.value;
       const confirmPassword = confirmInput ? confirmInput.value : '';
 
-      if (mode === 'setup' && !setupCode) {
-        setupCodeInput.setAttribute('aria-invalid', 'true');
-        showError('Enter the setup authorization code shown in the local server console.');
-        setupCodeInput.focus();
-        return;
-      }
       if (mode === 'register') {
         if (fullName.length < 2 || fullName.length > 80) {
           fullNameInput.setAttribute('aria-invalid', 'true');
@@ -390,13 +377,12 @@
         }
 
         if (mode === 'setup') {
-          await LiveSource.authSetup(username, password, setupCode);
+          await LiveSource.authSetup(username, password);
         } else {
           await LiveSource.authLogin(username, password);
         }
 
         passwordInput.value = '';
-        if (setupCodeInput) setupCodeInput.value = '';
         if (submitBtn) {
           submitBtn.setAttribute('aria-busy', 'false');
           submitBtn.classList.add('is-success');
@@ -414,10 +400,7 @@
           return;
         }
         showError(err.message || 'Authentication failed.');
-        if (mode === 'setup' && err.status === 403 && setupCodeInput) {
-          setupCodeInput.setAttribute('aria-invalid', 'true');
-          setupCodeInput.focus();
-        } else if (mode === 'register' && err.status === 409) {
+        if (mode === 'register' && err.status === 409) {
           usernameInput.setAttribute('aria-invalid', 'true');
           usernameInput.focus();
           usernameInput.select();
