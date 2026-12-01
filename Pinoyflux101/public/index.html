@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080a12" />
+    <title>Overview | Pinoyflux</title>
+    <link rel="icon" href="/pinoyflux.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" href="/fonts/inter-latin-400-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="/fonts/inter-latin-600-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/vendor/open-props.tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+  </head>
+  <body>
+    <div class="workspace-optical-bg" aria-hidden="true"></div>
+    <a href="#workspace-main" class="skip-link visually-hidden">Skip to main content</a>
+    <div id="sidebar-scrim" class="sidebar-scrim" hidden></div>
+
+    <div id="dashboard" class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Application">
+        <div class="sidebar-brand">
+          <div class="brand-lockup">
+            <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M10 10H27M7 16H23M4 22H19M24 22H27" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <div class="brand-text-wrap">
+              <div class="brand-title" translate="no">Pinoy<span>flux</span></div>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="sidebar-collapse-btn"
+            class="rail-toggle-btn desktop-only"
+            aria-expanded="true"
+            aria-label="Collapse navigation rail"
+            title="Collapse sidebar"
+          >
+            <i data-lucide="panel-left-close" class="icon-sm rail-icon-open" aria-hidden="true"></i>
+            <i data-lucide="panel-left-open" class="icon-sm rail-icon-closed" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav class="side-nav" aria-label="Primary">
+          <div id="nav-active-pill" class="nav-active-pill" aria-hidden="true"></div>
+
+          <div class="nav-group-label">Monitoring</div>
+          <a href="#overview" data-page-link="overview" aria-current="page" title="Overview">
+            <span class="nav-item-main"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span class="nav-label">Overview</span></span>
+          </a>
+          <a href="#auto" data-page-link="auto" title="AUTO Mode">
+            <span class="nav-item-main"><i data-lucide="cpu" aria-hidden="true"></i><span class="nav-label">AUTO Mode</span></span>
+          </a>
+          <a href="#maintenance" data-page-link="maintenance" title="Maintenance">
+            <span class="nav-item-main"><i data-lucide="wrench" aria-hidden="true"></i><span class="nav-label">Maintenance</span></span>
+          </a>
+          <a href="#sleep" data-page-link="sleep" title="Sleep &amp; Wake">
+            <span class="nav-item-main"><i data-lucide="moon" aria-hidden="true"></i><span class="nav-label">Sleep &amp; Wake</span></span>
+          </a>
+
+          <div class="nav-group-label">Data</div>
+          <a href="#logs" data-page-link="logs" title="Data Logs">
+            <span class="nav-item-main"><i data-lucide="database" aria-hidden="true"></i><span class="nav-label">Data Logs</span></span>
+          </a>
+          <a href="#analytics" data-page-link="analytics" title="Analytics">
+            <span class="nav-item-main"><i data-lucide="bar-chart-3" aria-hidden="true"></i><span class="nav-label">Analytics</span></span>
+          </a>
+          <a href="#alerts" data-page-link="alerts" title="Incidents">
+            <span class="nav-item-main"><i data-lucide="alert-triangle" aria-hidden="true"></i><span class="nav-label">Incidents</span></span>
+            <span id="nav-alert-badge" class="nav-badge" hidden>0</span>
+          </a>
+          <a href="#testing" data-page-link="testing" title="Testing Sessions">
+            <span class="nav-item-main"><i data-lucide="timer" aria-hidden="true"></i><span class="nav-label">Testing Sessions</span></span>
+          </a>
+          <a href="#reports" data-page-link="reports" title="Reports">
+            <span class="nav-item-main"><i data-lucide="file-text" aria-hidden="true"></i><span class="nav-label">Reports</span></span>
+          </a>
+
+          <div class="nav-group-label">System</div>
+          <a href="#settings" data-page-link="settings" title="Settings">
+            <span class="nav-item-main"><i data-lucide="settings" aria-hidden="true"></i><span class="nav-label">Settings</span></span>
+          </a>
+          <button type="button" id="logout-btn" class="side-nav-action" title="Sign out">
+            <span class="nav-item-main"><i data-lucide="log-out" aria-hidden="true"></i><span class="nav-label">Sign out</span></span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="db-mini-status">
+            <div><span>Local DB</span> <strong id="side-sqlite-status">--</strong></div>
+            <div><span>Cloud Sync</span> <strong id="side-cloud-status">--</strong></div>
+            <div><span>Queued</span> <strong id="side-sync-pending">0</strong></div>
+          </div>
+          <div class="account-box" id="auth-mini">
+            <span class="account-avatar" aria-hidden="true">
+              <i data-lucide="user" class="icon-sm"></i>
+            </span>
+            <div class="account-meta">
+              <span class="account-name" id="auth-user-label">Loading…</span>
+              <span class="account-role" id="auth-role-label">--</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="mobile-nav-toggle"
+              class="btn-sm mobile-only"
+              aria-label="Toggle navigation menu"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
+              <i data-lucide="menu" class="icon-sm" aria-hidden="true"></i>
+              Menu
+            </button>
+            <div class="workspace-title">
+              <h1 id="page-title" class="page-title" tabindex="-1">Overview</h1>
+              <span id="device-id-label" class="workspace-device">workstation-01</span>
+            </div>
+          </div>
+          <div class="workspace-connection">
+            <div class="telemetry-dock" aria-label="Live device status summary">
+              <span id="source-tag" class="dock-segment badge-neutral">AWAITING HARDWARE</span>
+              <span class="visually-hidden"><span id="mode-badge">MODE: UNKNOWN</span></span>
+              <span id="esp-badge" class="dock-segment badge-warn">ESP: OFFLINE</span>
+              <span id="arduino-badge" class="dock-segment badge-neutral">MCU: UNKNOWN</span>
+            </div>
+            <div class="topbar-right">
+              <span id="updated" class="mono-dim">Waiting for telemetry</span>
+              <span id="sync-pill" class="dock-segment badge-neutral">SYNC: --</span>
+            </div>
+          </div>
+        </header>
+
+        <main id="workspace-main" class="workspace-body" tabindex="-1">
+          <section class="status-bar" id="status-bar" aria-live="polite" aria-atomic="true">
+            <div class="status-main">
+              <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+              <strong id="status-text">Initializing Console</strong>
+              <span id="status-detail">Connecting to Pinoyflux local server and SQLite database.</span>
+              <strong id="overview-connection-summary">Checking device connection</strong>
+            </div>
+            <a class="overview-device-details" href="#settings">Device details</a>
+            <p id="action-note" class="action-toast" role="status"></p>
+          </section>
+
+          <section id="page-overview" class="page-view" data-page="overview" data-availability="unavailable" aria-label="Overview">
+            <section class="measurement-region" aria-labelledby="measurement-title">
+              <div class="measurement-head">
+                <h2 id="measurement-title">Current readings</h2>
+                <span class="measurement-unavailable">Unavailable</span>
+                <span id="overview-readiness-line">Checking device readiness…</span>
+              </div>
+              <dl class="measurement-strip">
+                <div id="pm-cell" class="measurement">
+                  <dt>PM2.5</dt><dd><span class="measurement-value"><span id="pm-val">--</span><small>µg/m³</small></span><span class="measurement-copy">Fine particulate matter</span></dd>
+                </div>
+                <div id="gas-cell" class="measurement">
+                  <dt id="gas-label">TVOC</dt><dd><span class="measurement-value"><span id="gas-val">--</span><small id="gas-unit">ppb</small></span><span class="measurement-copy"><span id="gas-description">Volatile organic compounds</span><span id="gas-source"></span></span></dd>
+                </div>
+                <div id="temp-cell" class="measurement">
+                  <dt>Temperature</dt><dd><span class="measurement-value"><span id="temp-val">--</span><small>°C</small></span><span class="measurement-copy">Ambient air temperature</span></dd>
+                </div>
+                <div id="hum-cell" class="measurement">
+                  <dt>Humidity</dt><dd><span class="measurement-value"><span id="humidity-val">--</span><small>% RH</small></span><span class="measurement-copy">Relative air humidity</span></dd>
+                </div>
+              </dl>
+              <details id="overview-sensor-details" class="sensor-specs-disclosure">
+                <summary>Configured thresholds &amp; sensor details</summary>
+                <div id="overview-sensor-specs" class="sensor-specs-grid">
+                  <div class="sensor-spec-item"><strong>PM2.5</strong><span>Loading thresholds…</span></div>
+                  <div class="sensor-spec-item"><strong>TVOC</strong><span>Loading thresholds…</span></div>
+                  <div class="sensor-spec-item"><strong>Temperature</strong><span>Loading thresholds…</span></div>
+                  <div class="sensor-spec-item"><strong>Humidity</strong><span>Loading thresholds…</span></div>
+                </div>
+              </details>
+            </section>
+
+            <div class="overview-lower">
+              <div class="surface-block trend-panel">
+                <div class="section-heading">
+                  <div><h2 id="overview-chart-heading">PM2.5 trend</h2><p class="trend-context">Recorded samples</p></div>
+                  <div class="inline-controls">
+                    <div class="metric-switcher" role="group" aria-label="Select overview trend metric">
+                      <button type="button" data-overview-metric="pm25" aria-pressed="true">PM2.5</button>
+                      <button type="button" data-overview-metric="tvoc" aria-pressed="false">TVOC</button>
+                      <button type="button" data-overview-metric="temperature" aria-pressed="false">Temp</button>
+                      <button type="button" data-overview-metric="humidity" aria-pressed="false">Humidity</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="overview-echarts-empty" class="overview-trend-empty">
+                  <strong id="overview-trend-empty-title">No PM2.5 samples yet</strong>
+                  <p id="overview-trend-empty-detail">Samples appear after the workstation reports a reading.</p>
+                </div>
+                <div class="echarts-box" id="overview-echarts-box" hidden>
+                  <div
+                    id="overview-echarts"
+                    class="echarts-canvas"
+                    role="img"
+                    aria-label="PM2.5 recorded trend. Open Inspect samples to read individual values."
+                  ></div>
+                </div>
+
+                <div class="chart-frame" id="overview-chart-fallback" hidden>
+                  <div class="chart-yaxis" aria-hidden="true">
+                    <span id="chart-y-max">100</span>
+                    <span id="chart-y-mid">50</span>
+                    <span>0</span>
+                  </div>
+                  <svg
+                    class="waveform"
+                    id="overview-chart-svg"
+                    viewBox="0 0 600 120"
+                    role="img"
+                    aria-labelledby="chart-title"
+                    preserveAspectRatio="none"
+                  >
+                    <title id="chart-title">PM2.5 trend</title>
+                    <path class="chart-grid" d="M0 15H600 M0 60H600 M0 105H600" />
+                    <line id="wave-warn-line" class="chart-thresh-warn" x1="0" x2="600" y1="105" y2="105" hidden />
+                    <line id="wave-crit-line" class="chart-thresh-crit" x1="0" x2="600" y1="105" y2="105" hidden />
+                    <path id="wave-area" class="chart-area" d="" />
+                    <path id="wave" d="M0 105L600 105" />
+                  </svg>
+                </div>
+
+                <div class="chart-labels" id="overview-chart-labels" hidden>
+                  <span id="chart-start-time" class="axis-edge-fallback">Older</span>
+                  <span id="sample-count-label">
+                    Samples: <strong id="sample-count">0</strong> · <span id="chart-avg-prefix">Avg PM2.5:</span>
+                    <strong id="average-pm">--</strong> <span id="chart-avg-unit">µg/m³</span>
+                  </span>
+                  <span id="overview-chart-legend" class="chart-legend"></span>
+                  <span id="chart-scale" class="mono-dim">0–100 µg/m³</span>
+                  <span id="chart-end-time" class="axis-edge-fallback">Latest</span>
+                </div>
+                <div id="overview-chart-hover" class="chart-hover-readout"></div>
+                <details id="overview-chart-inspector" class="chart-inspector" hidden>
+                  <summary>Inspect samples</summary>
+                  <div class="chart-inspector-body">
+                    <p class="chart-inspector-readout">
+                      <strong id="overview-sample-measurement"></strong>
+                      <span id="overview-sample-context"></span>
+                    </p>
+                    <input id="overview-sample-slider" type="range" min="0" max="0" value="0" aria-label="Recorded sample position">
+                  </div>
+                </details>
+              </div>
+
+              <div class="surface-block control-console">
+                <div class="section-heading">
+                  <h2>Workstation control</h2>
+                  <span id="freshness-label" class="mono-dim">Device confirmation required</span>
+                </div>
+                <dl class="operation-state">
+                  <div><dt>Operating mode</dt><dd><strong id="overview-confirmed-mode">Unknown</strong><small id="overview-requested-mode">Requested: AUTO</small></dd></div>
+                  <div><dt>Extractor</dt><dd><strong id="fan-val">--</strong><small id="fan-req-note">Requested: --</small></dd></div>
+                </dl>
+                <div class="mode-dock" role="group" aria-label="Operating mode commands">
+                  <button type="button" class="btn-mode" data-quick-mode="AUTO" data-admin-control="true">
+                    <i data-lucide="cpu" class="icon-sm" aria-hidden="true"></i>AUTO
+                  </button>
+                  <button type="button" class="btn-mode" data-quick-mode="MAINTENANCE" data-admin-control="true">
+                    <i data-lucide="wrench" class="icon-sm" aria-hidden="true"></i>Maintenance
+                  </button>
+                  <button type="button" class="btn-mode btn-warn" data-quick-mode="SLEEP" data-admin-control="true">
+                    <i data-lucide="moon" class="icon-sm" aria-hidden="true"></i>Sleep
+                  </button>
+                </div>
+                <div id="overview-pending-cmds" class="pending-box"></div>
+                <div id="overview-cmd-issues" class="pending-box issue-box"></div>
+
+                <div class="console-divider">
+                  <h3>Recommendations</h3>
+                  <div id="overview-recommendations" class="rec-list">
+                    <p class="empty-state">Waiting for fresh sensor readings to evaluate thresholds.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <dl class="overview-summary" aria-label="Logging, incidents, and synchronization">
+              <div><dt><a href="#logs">Periodic logs</a></dt><dd><strong id="overview-periodic-count">0</strong><small id="overview-last-log">Last log: --</small></dd></div>
+              <div><dt><a href="#alerts">Active incidents</a></dt><dd><strong id="overview-alert-count">0</strong></dd></div>
+              <div><dt><a href="#settings">Database &amp; sync</a></dt><dd><small id="overview-sync-summary">Pending sync: 0</small></dd></div>
+            </dl>
+          </section>
+
+          <!-- 2. AUTO MODE -->
+          <section id="page-auto" class="page-view" data-page="auto" aria-label="AUTO Mode" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Autonomous operation</h2>
+                <button type="button" id="btn-enter-auto" class="btn-sm btn-primary" data-admin-control="true">
+                  Activate AUTO Mode
+                </button>
+              </div>
+              <p class="hint">
+                In AUTO mode, firmware regulates the fume extractor automatically based on air quality
+                while the backend logs measurements to SQLite every <strong>180 seconds (3 minutes)</strong>
+                independently of open browser sessions.
+              </p>
+              <div class="kpi-strip">
+                <div class="kpi-box">
+                  <span class="k">AUTO Mode Status</span>
+                  <strong id="auto-status-val">--</strong>
+                  <small id="auto-source-val">Source: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Logging Interval</span>
+                  <strong id="auto-interval-val">180s (3 min)</strong>
+                  <small>Backend periodic persistence</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Reported Extractor</span>
+                  <strong id="auto-fan-val">--</strong>
+                  <small>Firmware-reported state</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Last Periodic Log</span>
+                  <strong id="auto-last-log">--</strong>
+                  <small id="auto-total-logs">0 logged records</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Threshold recommendations</h2>
+                <span class="mono-dim">Provisional defaults until calibrated</span>
+              </div>
+              <div id="auto-recommendations" class="rec-list">
+                <p class="empty-state">No active recommendations while awaiting fresh sensor telemetry.</p>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Recent periodic logs</h2>
+                <div class="inline-controls">
+                  <label for="auto-log-source" class="visually-hidden">Filter AUTO logs by source</label>
+                  <select id="auto-log-source">
+                    <option value="all">All Sources</option>
+                    <option value="hardware">Genuine Hardware Only</option>
+                    <option value="test">Simulated / Test Only</option>
+                  </select>
+                  <button type="button" id="auto-refresh-logs" class="btn-sm">
+                    <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Recent 3-minute database logs">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date &amp; Time</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Kind</th>
+                      <th scope="col" class="num">PM2.5 (<span class="unit">µg/m³</span>)</th>
+                      <th scope="col" class="num">TVOC (<span class="unit">ppb</span>)</th>
+                      <th scope="col" class="num">Temp (<span class="unit">°C</span>)</th>
+                      <th scope="col" class="num">Humidity (<span class="unit">% RH</span>)</th>
+                      <th scope="col">Extractor</th>
+                      <th scope="col">Sync</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auto-logs-tbody">
+                    <tr><td colspan="9" class="empty-cell">No database logs recorded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. MAINTENANCE -->
+          <section id="page-maintenance" class="page-view" data-page="maintenance" aria-label="Maintenance" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Maintenance interlock</h2>
+                <div class="inline-controls">
+                  <button type="button" id="btn-enter-maint" class="btn-sm btn-primary" data-admin-control="true">
+                    Enter Maintenance Mode
+                  </button>
+                  <button type="button" id="btn-return-auto" class="btn-sm" data-admin-control="true">
+                    Return to AUTO
+                  </button>
+                </div>
+              </div>
+              <div id="maint-banner" class="info-banner warn">
+                Automatic operation must be confirmed paused (MAINTENANCE mode) before manual extractor overrides are accepted.
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="surface-block">
+                <div class="section-heading">
+                  <h2>Sensor diagnostics</h2>
+                  <span class="mono-dim">Command + ACK</span>
+                </div>
+                <p class="hint">
+                  Trigger an immediate reading from an individual sensor or all sensors to verify hardware responsiveness.
+                </p>
+                <div class="btn-grid">
+                  <button type="button" class="btn-sensor-check" data-sensor="all" data-admin-control="true">Check All Sensors</button>
+                  <button type="button" class="btn-sensor-check" data-sensor="pm25" data-admin-control="true">Check PM2.5 (PMS7003)</button>
+                  <button type="button" class="btn-sensor-check" data-sensor="tvoc" data-admin-control="true">Check TVOC (SGP30)</button>
+                  <button type="button" class="btn-sensor-check" data-sensor="temperature" data-admin-control="true">Check Temp (DHT22)</button>
+                  <button type="button" class="btn-sensor-check" data-sensor="humidity" data-admin-control="true">Check Humidity (DHT22)</button>
+                </div>
+                <div id="sensor-check-result" class="result-card">No on-demand sensor check executed yet.</div>
+              </div>
+
+              <div class="surface-block">
+                <div class="section-heading">
+                  <h2>Extractor control</h2>
+                  <span id="maint-fan-state" class="mono-dim">Confirmed: --</span>
+                </div>
+                <p class="hint">
+                  Supported extractor states: <code>OFF</code>, <code>LOW</code>, <code>MAX</code>,
+                  and <code>AUTO</code> (extractor policy, distinct from system AUTO mode). State changes
+                  are confirmed only upon device acknowledgment.
+                </p>
+                <div class="fan-selector-grid" id="manual-fan-controls" role="group" aria-label="Manual extractor states">
+                  <button type="button" class="btn-fan" data-fan-mode="OFF" data-admin-control="true">OFF</button>
+                  <button type="button" class="btn-fan" data-fan-mode="LOW" data-admin-control="true">LOW</button>
+                  <button type="button" class="btn-fan" data-fan-mode="MAX" data-admin-control="true">MAX</button>
+                  <button type="button" class="btn-fan" data-fan-mode="AUTO" data-admin-control="true">AUTO Policy</button>
+                </div>
+                <p class="hint" id="maint-fan-lock-note" style="margin-top: 0.8rem">
+                  Locked until confirmed MAINTENANCE mode and Administrator authorization.
+                </p>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Command queue</h2>
+                <button type="button" id="refresh-commands-btn" class="btn-sm">
+                  <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                </button>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Hardware command queue and acknowledgments">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time</th>
+                      <th scope="col">Command</th>
+                      <th scope="col">Payload</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Device ACK Message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="commands-tbody">
+                    <tr><td colspan="6" class="empty-cell">No hardware commands issued yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Mode transition history</h2>
+                <button type="button" id="refresh-mode-history-btn" class="btn-sm">
+                  <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                </button>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="System mode transition history">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Requested At</th>
+                      <th scope="col">Transition</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Requested By</th>
+                      <th scope="col">Confirmed At</th>
+                      <th scope="col">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mode-history-tbody">
+                    <tr><td colspan="7" class="empty-cell">No mode transitions recorded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. SLEEP & WAKE -->
+          <section id="page-sleep" class="page-view" data-page="sleep" aria-label="Sleep and Wake" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Device power</h2>
+                <div class="inline-controls">
+                  <button type="button" id="btn-sleep-cmd" class="btn-sm btn-warn" data-admin-control="true">
+                    Send SLEEP Command
+                  </button>
+                  <button type="button" id="btn-wake-cmd" class="btn-sm btn-primary" data-admin-control="true">
+                    Send WAKE Command (→ AUTO)
+                  </button>
+                </div>
+              </div>
+              <p class="hint">
+                In SLEEP mode, the Arduino enters <code>SLEEP_MODE_PWR_DOWN</code> while the ESP stays
+                online sending heartbeats and waiting for a WAKE command to trigger the hardware wake
+                interrupt and return to AUTO mode. Sleep state is confirmed only by explicit device ACK.
+              </p>
+
+              <div class="kpi-strip">
+                <div class="kpi-box">
+                  <span class="k">MCU Power State</span>
+                  <strong id="sleep-mcu-state">UNKNOWN</strong>
+                  <small id="sleep-last-change">Last transition: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">ESP Heartbeat</span>
+                  <strong id="sleep-esp-status">OFFLINE</strong>
+                  <small id="sleep-esp-time">Last heartbeat: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Last Known PM2.5 / TVOC</span>
+                  <strong id="sleep-last-pm">-- / --</strong>
+                  <small>New readings paused while asleep</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Last Known Temp / Humidity</span>
+                  <strong id="sleep-last-th">-- / --</strong>
+                  <small>Preserved pre-sleep snapshot</small>
+                </div>
+              </div>
+
+              <div class="snapshot-strip" aria-label="Last known sensor dashboard snapshot">
+                <div class="snapshot-item">
+                  <span class="k">PM2.5 (<span class="unit">µg/m³</span>)</span>
+                  <strong id="sleep-snap-pm">--</strong>
+                </div>
+                <div class="snapshot-item">
+                  <span class="k">TVOC (<span class="unit">ppb</span>)</span>
+                  <strong id="sleep-snap-tvoc">--</strong>
+                </div>
+                <div class="snapshot-item">
+                  <span class="k">Temperature (<span class="unit">°C</span>)</span>
+                  <strong id="sleep-snap-temp">--</strong>
+                </div>
+                <div class="snapshot-item">
+                  <span class="k">Humidity (<span class="unit">% RH</span>)</span>
+                  <strong id="sleep-snap-hum">--</strong>
+                </div>
+                <div class="snapshot-item">
+                  <span class="k">Last Reported Fan</span>
+                  <strong id="sleep-snap-fan">--</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Sleep sessions</h2>
+                <div class="inline-controls">
+                  <label for="sleep-source-filter" class="visually-hidden">Filter sleep history by source</label>
+                  <select id="sleep-source-filter">
+                    <option value="all">All Sources</option>
+                    <option value="hardware">Genuine Hardware Only</option>
+                    <option value="test">Simulated / Test Only</option>
+                  </select>
+                  <button type="button" id="refresh-sleep-btn" class="btn-sm">
+                    <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Sleep and wake history">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Sleep Start</th>
+                      <th scope="col">Wake Time</th>
+                      <th scope="col" class="num">Total Duration</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sleep-tbody">
+                    <tr><td colspan="6" class="empty-cell">No sleep sessions recorded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Historical sensor readings</h2>
+                <span class="mono-dim">Recent stored records visible during sleep</span>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Historical sensor logs during sleep">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Captured At</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Kind</th>
+                      <th scope="col" class="num">PM2.5 (<span class="unit">µg/m³</span>)</th>
+                      <th scope="col" class="num">TVOC (<span class="unit">ppb</span>)</th>
+                      <th scope="col" class="num">Temp (<span class="unit">°C</span>)</th>
+                      <th scope="col" class="num">Humidity (<span class="unit">% RH</span>)</th>
+                      <th scope="col">Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sleep-sensor-logs-tbody">
+                    <tr><td colspan="8" class="empty-cell">No historical sensor logs stored yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. DATA LOGS -->
+          <section id="page-logs" class="page-view" data-page="logs" aria-label="Data Logs" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Sensor records</h2>
+                <span id="logs-total-label" class="mono-dim">0 records</span>
+              </div>
+              <search>
+                <div class="filter-bar">
+                  <div class="field">
+                    <label for="logs-source">Data Source</label>
+                    <select id="logs-source">
+                      <option value="all">All Sources</option>
+                      <option value="hardware">Genuine Hardware</option>
+                      <option value="test">Simulated / Test</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="logs-kind">Record Type</label>
+                    <select id="logs-kind">
+                      <option value="all">All Samples</option>
+                      <option value="logged">3-Min Logged &amp; Buffered</option>
+                      <option value="periodic">3-Min Periodic Only</option>
+                      <option value="buffered">Buffered Offline Only</option>
+                      <option value="sensor_check">Sensor Checks</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="logs-from">From (Local)</label>
+                    <input type="datetime-local" id="logs-from" />
+                  </div>
+                  <div class="field">
+                    <label for="logs-to">To (Local)</label>
+                    <input type="datetime-local" id="logs-to" />
+                  </div>
+                  <div class="filter-actions">
+                    <button type="button" id="logs-apply-btn" class="btn-sm btn-primary">Filter</button>
+                    <button type="button" id="logs-export-csv" class="btn-sm">
+                      <i data-lucide="download" class="icon-sm" aria-hidden="true"></i>CSV
+                    </button>
+                    <button type="button" id="logs-export-pdf" class="btn-sm">
+                      <i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i>PDF
+                    </button>
+                  </div>
+                </div>
+              </search>
+
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Sensor data logs table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Captured At</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Kind</th>
+                      <th scope="col" class="num">PM2.5 (<span class="unit">µg/m³</span>)</th>
+                      <th scope="col" class="num">TVOC (<span class="unit">ppb</span>)</th>
+                      <th scope="col" class="num">Temp (<span class="unit">°C</span>)</th>
+                      <th scope="col" class="num">Humidity (<span class="unit">% RH</span>)</th>
+                      <th scope="col">Extractor</th>
+                      <th scope="col">Mode</th>
+                      <th scope="col">Sync</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logs-tbody">
+                    <tr><td colspan="10" class="empty-cell">No database records match the current filters.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-pagination">
+                <span id="logs-page-info" class="mono-dim">Showing 0–0 of 0</span>
+                <div class="inline-controls">
+                  <button type="button" id="logs-prev-btn" class="btn-sm" disabled>Previous</button>
+                  <button type="button" id="logs-next-btn" class="btn-sm" disabled>Next</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. ANALYTICS -->
+          <section id="page-analytics" class="page-view" data-page="analytics" aria-label="Analytics" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Analysis filters</h2>
+                <span class="mono-dim">Computed from stored SQLite records</span>
+              </div>
+              <search>
+                <div class="filter-bar">
+                  <div class="field">
+                    <label for="analytics-source">Data Source</label>
+                    <select id="analytics-source">
+                      <option value="all">All Sources</option>
+                      <option value="hardware">Genuine Hardware</option>
+                      <option value="test">Simulated / Test</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="analytics-granularity">Aggregation</label>
+                    <select id="analytics-granularity">
+                      <option value="hourly">Hourly</option>
+                      <option value="daily">Daily</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="analytics-from">From</label>
+                    <input type="datetime-local" id="analytics-from" />
+                  </div>
+                  <div class="field">
+                    <label for="analytics-to">To</label>
+                    <input type="datetime-local" id="analytics-to" />
+                  </div>
+                  <div class="filter-actions">
+                    <button type="button" id="analytics-run-btn" class="btn-sm btn-primary">Compute</button>
+                  </div>
+                </div>
+                <div class="compare-filter-row">
+                  <div class="field">
+                    <label for="analytics-compare-from">Compare Period From (Optional)</label>
+                    <input type="datetime-local" id="analytics-compare-from" />
+                  </div>
+                  <div class="field">
+                    <label for="analytics-compare-to">Compare Period To (Optional)</label>
+                    <input type="datetime-local" id="analytics-compare-to" />
+                  </div>
+                  <div class="filter-actions">
+                    <button type="button" id="analytics-clear-compare" class="btn-sm">Clear Comparison</button>
+                  </div>
+                </div>
+              </search>
+              <div id="analytics-summary-banner" class="info-banner">
+                Select a dataset and run analytics to evaluate historical trends from SQLite.
+              </div>
+              <div class="kpi-strip" id="analytics-kpis">
+                <div class="kpi-box">
+                  <span class="k">PM2.5 Avg / Max</span>
+                  <strong id="an-pm">--</strong>
+                  <small id="an-pm-min">Min: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">TVOC Avg / Max</span>
+                  <strong id="an-tvoc">--</strong>
+                  <small id="an-tvoc-min">Min: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Temperature Avg</span>
+                  <strong id="an-temp">--</strong>
+                  <small id="an-temp-range">Range: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Missing Interval Gaps</span>
+                  <strong id="an-gaps">0</strong>
+                  <small id="an-max-gap">Max gap: 0s</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-block" id="analytics-compare-panel" hidden>
+              <div class="section-heading">
+                <h2>Period comparison</h2>
+                <span id="analytics-compare-meta" class="mono-dim">--</span>
+              </div>
+              <div class="kpi-strip" style="margin-top: 0">
+                <div class="kpi-box">
+                  <span class="k">PM2.5 Avg Delta</span>
+                  <strong id="cmp-pm">--</strong>
+                  <small id="cmp-pm-base">Baseline: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">TVOC Avg Delta</span>
+                  <strong id="cmp-tvoc">--</strong>
+                  <small id="cmp-tvoc-base">Baseline: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Temperature Avg Delta</span>
+                  <strong id="cmp-temp">--</strong>
+                  <small id="cmp-temp-base">Baseline: --</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Humidity Avg Delta</span>
+                  <strong id="cmp-hum">--</strong>
+                  <small id="cmp-hum-base">Baseline: --</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2 id="analytics-chart-heading">Aggregated PM2.5 Trend</h2>
+                <div class="inline-controls">
+                  <div class="metric-switcher" role="group" aria-label="Select analytics trend metric">
+                    <button type="button" data-analytics-metric="pm25" aria-pressed="true">PM2.5</button>
+                    <button type="button" data-analytics-metric="tvoc" aria-pressed="false">TVOC</button>
+                    <button type="button" data-analytics-metric="temperature" aria-pressed="false">Temp</button>
+                    <button type="button" data-analytics-metric="humidity" aria-pressed="false">Humidity</button>
+                  </div>
+                  <span id="analytics-chart-meta" class="mono-dim">0 buckets</span>
+                </div>
+              </div>
+
+              <div class="echarts-box" id="analytics-echarts-box">
+                <div
+                  id="analytics-echarts"
+                  class="echarts-canvas"
+                  role="img"
+                  aria-label="Interactive aggregated analytics trend chart"
+                ></div>
+                <div id="analytics-echarts-empty" class="echarts-empty">Run analytics to visualize stored database buckets…</div>
+              </div>
+
+              <div class="chart-frame" id="analytics-chart-fallback">
+                <div class="chart-yaxis" aria-hidden="true">
+                  <span id="analytics-y-max">100</span>
+                  <span id="analytics-y-mid">50</span>
+                  <span>0</span>
+                </div>
+                <svg
+                  class="waveform"
+                  viewBox="0 0 600 120"
+                  role="img"
+                  aria-label="Aggregated environmental trend chart"
+                  preserveAspectRatio="none"
+                >
+                  <path class="chart-grid" d="M0 15H600 M0 60H600 M0 105H600" />
+                  <line id="analytics-warn-line" class="chart-thresh-warn" x1="0" x2="600" y1="105" y2="105" hidden />
+                  <line id="analytics-crit-line" class="chart-thresh-crit" x1="0" x2="600" y1="105" y2="105" hidden />
+                  <path id="analytics-area" class="chart-area" d="" />
+                  <path id="analytics-wave" d="M0 105L600 105" />
+                </svg>
+              </div>
+
+              <div class="chart-labels" id="analytics-chart-labels">
+                <span id="analytics-start-label" class="axis-edge-fallback">Start</span>
+                <span id="analytics-scale-label">0–100 µg/m³</span>
+                <span id="analytics-chart-legend" class="chart-legend"></span>
+                <span id="analytics-end-label" class="axis-edge-fallback">End</span>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="surface-block">
+                <div class="section-heading"><h2>Threshold Exceedances</h2></div>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Threshold exceedance analysis">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Metric</th>
+                        <th scope="col" class="num">Warn</th>
+                        <th scope="col" class="num">Crit</th>
+                        <th scope="col" class="num">Est. Warn (min)</th>
+                        <th scope="col" class="num">Est. Crit (min)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analytics-exceed-tbody">
+                      <tr><td colspan="5" class="empty-cell">Insufficient data.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="surface-block">
+                <div class="section-heading"><h2>Sensor Correlations (Pearson r)</h2></div>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Sensor correlation analysis">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Pair</th>
+                        <th scope="col" class="num">Samples</th>
+                        <th scope="col" class="num">Pearson r</th>
+                        <th scope="col">Interpretation</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analytics-corr-tbody">
+                      <tr><td colspan="4" class="empty-cell">Insufficient data.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. INCIDENTS -->
+          <section id="page-alerts" class="page-view" data-page="alerts" aria-label="Incidents" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Incident queue</h2>
+                <div class="inline-controls">
+                  <label for="alerts-status-filter" class="visually-hidden">Filter incidents by status</label>
+                  <select id="alerts-status-filter">
+                    <option value="active">Active (Open &amp; Ack)</option>
+                    <option value="all">All History</option>
+                    <option value="open">Open Only</option>
+                    <option value="resolved">Resolved Only</option>
+                  </select>
+                  <button type="button" id="refresh-alerts-btn" class="btn-sm">
+                    <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Incident history table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Started</th>
+                      <th scope="col">Severity</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Incident</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="num">Count</th>
+                      <th scope="col" class="num">Duration</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alerts-tbody">
+                    <tr><td colspan="8" class="empty-cell">No incidents recorded.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Environmental thresholds</h2>
+                <span class="mono-dim">Admin editable · Provisional defaults clearly marked</span>
+              </div>
+              <p class="hint">
+                Default limits are provisional operational thresholds and are not certified occupational
+                exposure limits. Calibrate against workstation measurements when physical hardware is active.
+              </p>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Configurable environmental thresholds">
+                <table class="data-table" id="thresholds-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col" class="num">Warn Min</th>
+                      <th scope="col" class="num">Crit Min</th>
+                      <th scope="col" class="num">Warn Max</th>
+                      <th scope="col" class="num">Crit Max</th>
+                      <th scope="col" class="num">Hysteresis</th>
+                      <th scope="col" class="num">Cooldown (<span class="unit">s</span>)</th>
+                      <th scope="col">Calibration</th>
+                      <th scope="col">Save</th>
+                    </tr>
+                  </thead>
+                  <tbody id="thresholds-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 8. TESTING SESSIONS -->
+          <section id="page-testing" class="page-view" data-page="testing" aria-label="Testing Sessions" hidden>
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Validation progress</h2>
+                <span id="testing-progress-pct" class="badge badge-cyan">0% of 36h</span>
+              </div>
+              <p class="hint">
+                Tracks accumulated genuine physical hardware operation toward the <strong>36-hour</strong>
+                validation target with <strong>3-minute (180s)</strong> logging intervals. Overlapping
+                sessions are prevented, and simulated development runs are tracked separately and excluded from genuine totals.
+              </p>
+              <div
+                class="progress-track"
+                role="progressbar"
+                aria-label="System validation progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="testing-progress-bar-wrap"
+              >
+                <div class="progress-fill" id="testing-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="kpi-strip">
+                <div class="kpi-box">
+                  <span class="k">Genuine Physical Hardware</span>
+                  <strong id="test-hw-hours">0 h</strong>
+                  <small>Validation target: 36.0 h</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Remaining Hardware Target</span>
+                  <strong id="test-hw-rem">36 h</strong>
+                  <small>Non-overlapping sessions only</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Simulated Elapsed Time</span>
+                  <strong id="test-sim-hours">0 h</strong>
+                  <small>Excluded from hardware totals</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="k">Logging Cadence</span>
+                  <strong>180s (3 min)</strong>
+                  <small>Backend periodic persistence</small>
+                </div>
+              </div>
+
+              <form id="start-testing-form" class="inline-form">
+                <div class="field">
+                  <label for="test-title">Session Name</label>
+                  <input type="text" id="test-title" name="title" placeholder="e.g. Bench Validation Run 1…" maxlength="100" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="test-source">Device Source</label>
+                  <select id="test-source" name="source">
+                    <option value="hardware">Genuine Physical Hardware</option>
+                    <option value="test">Development Simulator (Excluded)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="test-notes">Notes (Optional)</label>
+                  <input type="text" id="test-notes" name="notes" placeholder="Workstation conditions…" maxlength="300" autocomplete="off" />
+                </div>
+                <button type="submit" class="btn-sm btn-primary" data-admin-control="true">Start Session</button>
+              </form>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Session history</h2>
+                <div class="inline-controls">
+                  <button type="button" id="testing-export-pdf" class="btn-sm">
+                    <i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i>Export PDF
+                  </button>
+                  <button type="button" id="refresh-testing-btn" class="btn-sm">
+                    <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Recorded testing sessions">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Session Name</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Start</th>
+                      <th scope="col">End</th>
+                      <th scope="col" class="num">Duration</th>
+                      <th scope="col" class="num">Logs (Rec / Exp)</th>
+                      <th scope="col" class="num">Missing</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="testing-tbody">
+                    <tr><td colspan="8" class="empty-cell">No testing sessions recorded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 9. REPORTS -->
+          <section id="page-reports" class="page-view" data-page="reports" aria-label="Reports" hidden>
+            <div class="split-asymmetric">
+              <div class="surface-block">
+                <div class="section-heading">
+                  <h2>Export configuration</h2>
+                  <span class="mono-dim">PDF 1.4 &amp; CSV</span>
+                </div>
+                <p class="hint">
+                  Generate paginated PDF reports with summary statistics, measurement units, timestamps,
+                  and explicit Genuine vs. Simulated data classification, or export raw CSV datasets from SQLite.
+                </p>
+                <div class="filter-bar">
+                  <div class="field">
+                    <label for="rep-type">Report Type</label>
+                    <select id="rep-type">
+                      <option value="sensor">Sensor Reading Logs</option>
+                      <option value="sleep">Sleep &amp; Wake History</option>
+                      <option value="testing">System Performance &amp; Validation</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="rep-source">Data Source</label>
+                    <select id="rep-source">
+                      <option value="all">All Sources</option>
+                      <option value="hardware">Genuine Hardware Only</option>
+                      <option value="test">Simulated / Test Only</option>
+                    </select>
+                  </div>
+                  <div class="field" id="rep-kind-field">
+                    <label for="rep-kind">Record Kind</label>
+                    <select id="rep-kind">
+                      <option value="all">All Record Kinds</option>
+                      <option value="periodic">Periodic (3-min DB Logs)</option>
+                      <option value="live">Live Telemetry</option>
+                      <option value="buffered">Buffered Offline</option>
+                      <option value="sensor_check">Maintenance Checks</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="rep-from">From (Optional)</label>
+                    <input type="datetime-local" id="rep-from" />
+                  </div>
+                  <div class="field">
+                    <label for="rep-to">To (Optional)</label>
+                    <input type="datetime-local" id="rep-to" />
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="download-pdf-btn" class="btn-primary">
+                    <i data-lucide="file-down" class="icon-sm" aria-hidden="true"></i>Download PDF Report
+                  </button>
+                  <button type="button" id="download">
+                    <i data-lucide="download" class="icon-sm" aria-hidden="true"></i>Download CSV Export
+                  </button>
+                </div>
+              </div>
+
+              <div class="surface-block">
+                <div class="section-heading">
+                  <h2>Report contents</h2>
+                </div>
+                <dl class="kv-list">
+                  <div><dt>PDF Standard</dt><dd>Paginated PDF 1.4 (Offline)</dd></div>
+                  <div><dt>Statistics</dt><dd>Min, Max, Avg &amp; Counts</dd></div>
+                  <div><dt>Units Included</dt><dd>µg/m³, ppb, °C, % RH</dd></div>
+                  <div><dt>Source Integrity</dt><dd>Genuine vs. Simulated Banner</dd></div>
+                  <div><dt>Data Source</dt><dd>Local SQLite Database</dd></div>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          <!-- 10. SETTINGS -->
+          <section id="page-settings" class="page-view" data-page="settings" aria-label="Settings" hidden>
+            <div class="settings-directory">
+              <div class="surface-block">
+                <div class="section-heading">
+                  <h2>Device readiness</h2>
+                  <span class="mono-dim">Credential isolation &amp; LAN endpoint diagnostics</span>
+                </div>
+                <dl class="kv-list kv-grid-2">
+                  <div><dt>Hardware Auth (DEVICE_TOKEN)</dt><dd id="set-hw-token">--</dd></div>
+                  <div><dt>Simulator Auth (SIMULATOR_TOKEN)</dt><dd id="set-sim-token">--</dd></div>
+                  <div><dt>Dev Simulator Policy</dt><dd id="set-sim-enabled">--</dd></div>
+                  <div><dt>Server Binding</dt><dd id="set-bind-host">--</dd></div>
+                  <div><dt>Detected LAN Endpoint</dt><dd id="set-lan-endpoint">--</dd></div>
+                  <div><dt>Hardware Device ID</dt><dd id="set-device-id">workstation-01</dd></div>
+                </dl>
+              </div>
+
+              <div class="surface-block">
+                <div class="section-heading">
+                  <h2>Database &amp; sync</h2>
+                  <div class="inline-controls">
+                    <button type="button" id="btn-sync-now" class="btn-sm btn-primary" data-admin-control="true">
+                      Sync Now
+                    </button>
+                    <button type="button" id="btn-sync-retry" class="btn-sm" data-admin-control="true">Retry Failed</button>
+                  </div>
+                </div>
+                <dl class="kv-list" id="sync-details-list">
+                  <div><dt>Local SQLite</dt><dd id="set-sqlite">--</dd></div>
+                  <div><dt>Online Supabase</dt><dd id="set-supabase">--</dd></div>
+                  <div><dt>Pending Queue</dt><dd id="set-pending">0</dd></div>
+                  <div><dt>Failed Queue</dt><dd id="set-failed">0</dd></div>
+                  <div><dt>Last Successful Sync</dt><dd id="set-last-sync">Never</dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Network &amp; firmware</h2>
+                <span class="badge badge-warn">Firmware Coordination</span>
+              </div>
+              <p class="hint">
+                Queues an <code>UPDATE_CONFIG</code> command for non-secret device variables. Wi-Fi
+                passwords are set directly via the device local AP portal (<code>192.168.4.1</code>)
+                and are never persisted in web logs.
+              </p>
+              <form id="ap-config-form" class="stack-form">
+                <div class="field">
+                  <label for="ap-ssid">Target STA Wi-Fi SSID</label>
+                  <input type="text" id="ap-ssid" name="staSsid" maxlength="32" placeholder="e.g. Workshop-WiFi…" autocomplete="off" required />
+                </div>
+                <div class="field">
+                  <label for="ap-server-url">Server Ingest URL</label>
+                  <input type="url" id="ap-server-url" name="serverUrl" maxlength="200" placeholder="https://pinoyflux.online" autocomplete="off" required />
+                </div>
+                <div class="field">
+                  <label for="ap-interval">Log Interval (60–300s)</label>
+                  <input type="number" id="ap-interval" name="logIntervalSeconds" min="60" max="300" value="180" required />
+                </div>
+                <button type="submit" class="btn-sm btn-primary" data-admin-control="true">Queue Device Config Update</button>
+              </form>
+            </div>
+
+            <div class="surface-block" id="admin-users-panel">
+              <div class="section-heading">
+                <h2>User accounts &amp; approvals</h2>
+                <span id="pending-users-badge" class="badge badge-warn" hidden>0 pending approval</span>
+              </div>
+              <p class="hint">
+                Self-registered accounts start as pending <strong>Viewer</strong> requests and cannot sign in
+                or control hardware until approved by an administrator.
+              </p>
+              <form id="create-user-form" class="user-add-form">
+                <div class="field">
+                  <label for="new-fullname">Full Name</label>
+                  <input type="text" id="new-fullname" name="fullName" placeholder="e.g. Lab Operator…" maxlength="80" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="new-username">Username</label>
+                  <input type="text" id="new-username" name="username" placeholder="3–32 chars…" minlength="3" maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" required />
+                </div>
+                <div class="field">
+                  <label for="new-password">Password</label>
+                  <input type="password" id="new-password" name="password" placeholder="Min 8 chars…" minlength="8" autocomplete="new-password" required />
+                </div>
+                <div class="field">
+                  <label for="new-role">Role</label>
+                  <select id="new-role" name="role">
+                    <option value="viewer">Viewer</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn-sm btn-primary" data-admin-control="true">Add User</button>
+              </form>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="User accounts">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Account</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Created</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-tbody">
+                    <tr><td colspan="5" class="empty-cell">Administrator privileges required to view accounts.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-block" id="admin-backups-panel">
+              <div class="section-heading">
+                <h2>Backup &amp; recovery</h2>
+                <div class="inline-controls">
+                  <button type="button" id="btn-purge-simulated" class="btn-sm btn-warn" data-admin-control="true">
+                    <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>Clear Simulated Data
+                  </button>
+                  <button type="button" id="btn-create-backup" class="btn-sm btn-primary" data-admin-control="true">
+                    Create Backup
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="SQLite backups">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Backup File</th>
+                      <th scope="col" class="num">Size</th>
+                      <th scope="col">Created</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="backups-tbody">
+                    <tr><td colspan="4" class="empty-cell">Administrator privileges required to manage backups.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Change password</h2>
+                <span class="mono-dim">Active account</span>
+              </div>
+              <form id="change-password-form" class="password-change-form">
+                <div class="field">
+                  <label for="cp-current">Current Password</label>
+                  <input type="password" id="cp-current" name="currentPassword" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                  <label for="cp-new">New Password (min 8 chars)</label>
+                  <input type="password" id="cp-new" name="newPassword" autocomplete="new-password" minlength="8" required />
+                </div>
+                <button type="submit" class="btn-sm btn-primary">Update Password</button>
+              </form>
+            </div>
+
+            <div class="surface-block">
+              <div class="section-heading">
+                <h2>Security audit trail</h2>
+                <button type="button" id="refresh-audit-btn" class="btn-sm" data-admin-control="true">
+                  <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i>Refresh
+                </button>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Security and activity audit trail">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time</th>
+                      <th scope="col">Actor</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Action</th>
+                      <th scope="col">Target</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-tbody">
+                    <tr><td colspan="5" class="empty-cell">Administrator privileges required to view audit trail.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <footer class="app-footer">
+            <span><span translate="no">Pinoyflux</span> · Environmental Monitoring &amp; Control</span>
+            <span>Local SQLite + Cloud Sync</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <!-- Liquid Glass Native Confirmation Modal -->
+    <dialog
+      id="confirm-dialog"
+      class="confirm-dialog"
+      aria-labelledby="confirm-dialog-title"
+      aria-describedby="confirm-dialog-message"
+    >
+      <div class="dialog-body">
+        <h2 id="confirm-dialog-title">Confirm Action</h2>
+        <p id="confirm-dialog-message">Are you sure you want to proceed?</p>
+      </div>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="cancel" id="confirm-dialog-cancel" autofocus>Cancel</button>
+        <button type="submit" value="confirm" id="confirm-dialog-ok" class="btn-warn">Confirm</button>
+      </form>
+    </dialog>
+
+    <!-- Admin Password Reset Modal -->
+    <dialog
+      id="reset-pw-dialog"
+      class="confirm-dialog"
+      aria-labelledby="reset-pw-title"
+      aria-describedby="reset-pw-desc"
+    >
+      <form id="reset-pw-form" method="dialog">
+        <div class="dialog-body">
+          <h2 id="reset-pw-title">Reset user password</h2>
+          <p id="reset-pw-desc">
+            Assign a new temporary password for <strong id="reset-pw-username">--</strong>. All
+            existing sessions for this account will be signed out immediately.
+          </p>
+          <div class="field" style="margin-top: 0.75rem">
+            <label for="reset-pw-input">New Password (min 8 characters)</label>
+            <input
+              type="password"
+              id="reset-pw-input"
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="Enter new password…"
+              required
+            />
+          </div>
+          <p id="reset-pw-error" class="hint" style="color: var(--danger); margin-top: 0.45rem; margin-bottom: 0" hidden></p>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="reset-pw-cancel">Cancel</button>
+          <button type="submit" id="reset-pw-submit" class="btn-warn">Reset Password</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/vendor/lucide.min.js"></script>
+    <script src="/vendor/motion.js"></script>
+    <script src="/vendor/echarts.common.min.js"></script>
+    <script src="/motion-ui.js"></script>
+    <script src="/charts.js"></script>
+    <script src="/live-source.js"></script>
+    <script src="/script.js"></script>
+    <script src="/navigation.js"></script>
+  </body>
+</html>

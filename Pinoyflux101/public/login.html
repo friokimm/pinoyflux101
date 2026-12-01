@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080a12" />
+    <title>Sign in | Pinoyflux</title>
+    <link rel="icon" href="/pinoyflux.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" href="/fonts/inter-latin-400-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="/fonts/inter-latin-600-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/assets/optical-login-bg.jpg" />
+    <link rel="stylesheet" href="/vendor/open-props.tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+  </head>
+  <body class="auth-body">
+    <div class="auth-optical-bg" aria-hidden="true"></div>
+
+    <header class="auth-top-chrome">
+      <div class="auth-top-brand" translate="no">
+        <svg class="brand-mark" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M10 10H27M7 16H23M4 22H19M24 22H27" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+        <span>PINOYFLUX</span>
+      </div>
+      <span class="auth-top-tag">SYSTEM ACCESS</span>
+    </header>
+
+    <main class="auth-shell">
+      <div class="auth-card" id="auth-card">
+        <div class="auth-workflow" id="auth-workflow">
+          <div class="auth-header">
+            <h1 id="auth-heading">Welcome back.</h1>
+            <p id="auth-subtitle" class="auth-subtitle">Sign in to your Pinoyflux control center.</p>
+          </div>
+
+          <div id="auth-notice" class="auth-notice" role="status" hidden></div>
+          <div id="auth-error" class="auth-error" role="alert" hidden></div>
+
+          <div id="setup-blocked-box" class="auth-notice warn" hidden>
+            <p>
+              Initial administrator setup is required before signing in. For security, setup is
+              disabled over proxied or remote connections.
+            </p>
+            <p class="auth-blocked-hint">
+              Complete setup directly on the local host or run <code>npm run create-admin</code>
+              from the server terminal.
+            </p>
+          </div>
+
+          <form id="login-form" class="auth-form" method="post" action="/api/v1/auth/login" novalidate>
+            <div class="field-group" id="setup-code-group" hidden>
+              <label for="login-setup-code">Setup Authorization Code</label>
+              <span id="setup-code-hint" class="field-hint">
+                Enter the one-time code shown in the local server console or your configured SETUP_TOKEN.
+              </span>
+              <div class="input-optical-wrap">
+                <input
+                  id="login-setup-code"
+                  name="setupCode"
+                  type="text"
+                  placeholder="Enter authorization code"
+                  autocomplete="one-time-code"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  aria-describedby="setup-code-hint"
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <i data-lucide="key-round" class="icon-sm"></i>
+                </span>
+              </div>
+            </div>
+
+            <div class="field-group" id="fullname-group" hidden>
+              <label for="login-fullname">Full Name</label>
+              <div class="input-optical-wrap">
+                <input
+                  id="login-fullname"
+                  name="fullName"
+                  type="text"
+                  placeholder="Enter full name"
+                  autocomplete="name"
+                  minlength="2"
+                  maxlength="80"
+                  enterkeyhint="next"
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <i data-lucide="badge-check" class="icon-sm"></i>
+                </span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="login-username">Username</label>
+              <span id="username-hint" class="field-hint" hidden>
+                3–32 characters: lowercase letters, numbers, dot, dash, or underscore.
+              </span>
+              <div class="input-optical-wrap">
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  placeholder="Enter username"
+                  autocomplete="username"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  minlength="3"
+                  maxlength="32"
+                  required
+                  autofocus
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <i data-lucide="user" class="icon-sm"></i>
+                </span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="login-password">Password</label>
+              <span id="password-hint" class="field-hint" hidden>
+                Minimum 8 characters. Mix uppercase, lowercase, numbers, and symbols for stronger security.
+              </span>
+              <div class="input-optical-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  placeholder="Enter password"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  minlength="8"
+                  maxlength="128"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="input-trailing-btn"
+                  aria-pressed="false"
+                  aria-label="Show password"
+                  aria-describedby="toggle-password-note"
+                >
+                  <i data-lucide="eye" class="icon-sm icon-eye-show" aria-hidden="true"></i>
+                  <i data-lucide="eye-off" class="icon-sm icon-eye-hide" aria-hidden="true"></i>
+                </button>
+                <span id="toggle-password-note" class="visually-hidden">
+                  Warning: this will display your password on the screen.
+                </span>
+              </div>
+              <div id="password-strength-wrap" class="pw-strength-wrap" hidden>
+                <div class="pw-strength-bars" aria-hidden="true">
+                  <span class="pw-seg" data-seg="1"></span>
+                  <span class="pw-seg" data-seg="2"></span>
+                  <span class="pw-seg" data-seg="3"></span>
+                  <span class="pw-seg" data-seg="4"></span>
+                </div>
+                <span id="password-strength-label" class="pw-strength-label" aria-live="polite">
+                  Enter at least 8 characters
+                </span>
+              </div>
+            </div>
+
+            <div class="field-group" id="confirm-password-group" hidden>
+              <label for="login-confirm-password">Confirm Password</label>
+              <div class="input-optical-wrap">
+                <input
+                  id="login-confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="Re-enter password"
+                  autocomplete="new-password"
+                  enterkeyhint="done"
+                  minlength="8"
+                  maxlength="128"
+                />
+                <button
+                  type="button"
+                  id="toggle-confirm-password"
+                  class="input-trailing-btn"
+                  aria-pressed="false"
+                  aria-label="Show confirm password"
+                >
+                  <i data-lucide="eye" class="icon-sm icon-eye-show" aria-hidden="true"></i>
+                  <i data-lucide="eye-off" class="icon-sm icon-eye-hide" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <p id="register-policy-note" class="auth-policy-note" hidden>
+              New accounts default to read-only <strong>Viewer</strong> privileges and require
+              administrator approval before signing in.
+            </p>
+
+            <button type="submit" id="login-submit" class="auth-submit">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">Sign in</span>
+            </button>
+
+            <p id="auth-access-caption" class="auth-access-caption">Authorized system access</p>
+          </form>
+
+          <div id="auth-mode-switch" class="auth-mode-switch" hidden>
+            <span id="auth-switch-prompt">Need workstation access?</span>
+            <button type="button" id="auth-switch-btn" class="auth-switch-link">
+              Create an account
+            </button>
+          </div>
+
+          <noscript>
+            <p class="auth-error">JavaScript is required to authenticate with Pinoyflux.</p>
+          </noscript>
+        </div>
+      </div>
+    </main>
+
+    <script src="/vendor/lucide.min.js"></script>
+    <script src="/vendor/motion.js"></script>
+    <script src="/motion-ui.js"></script>
+    <script src="/live-source.js"></script>
+    <script src="/login.js"></script>
+  </body>
+</html>
